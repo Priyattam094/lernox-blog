@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Blogs collection
+    match /blogs/{blogId} {
+      // Anyone can read published blogs
+      allow read: if true;
+      
+      // Only authenticated users (admins) can create/update/delete
+      // In a real app, you'd stricter admin checks, but for now auth is enough
+      // as we only have admin login implemented
+      allow write: if isAuthenticated();
+    }
+    
+    // Default rule: deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,22 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Allow public read for all images
+    match /{allPaths=**} {
+      allow read;
+      // Allow write only for authenticated users (admins)
+      allow write: if isAuthenticated();
+    }
+  }
+}
